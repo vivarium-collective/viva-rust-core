@@ -19,8 +19,8 @@ back at the view boundary, never serializing it; a write targeting a handle path
 is dropped (same object, already mutated in place).
 
 This drives a small, sim_data-FREE slice — a ``GlobalClock`` (real, config-free)
-plus the three handle steps (``viva_core.conformance_processes``) — under pb 1.8.3
-``Composite`` (reference) and ``viva_core.run_prebuilt`` (candidate), on two
+plus the three handle steps (``viva_rust_core.conformance_processes``) — under pb 1.8.3
+``Composite`` (reference) and ``viva_rust_core.run_prebuilt`` (candidate), on two
 independent builds (so pb's run can't advance the candidate's live objects), and
 asserts:
 
@@ -39,9 +39,9 @@ asserts:
 import numpy as np
 import pytest
 
-import viva_core
-from viva_core import conformance_processes as cp
-from viva_core import prebuilt
+import viva_rust_core
+from viva_rust_core import conformance_processes as cp
+from viva_rust_core import prebuilt
 
 from process_bigraph import Composite
 from v2ecoli.core import build_core
@@ -51,9 +51,9 @@ from v2ecoli.steps.global_clock import GlobalClock
 SEED = 0
 N_TICKS = 3
 CLOCK_ADDR = "local:v2ecoli.steps.global_clock.GlobalClock"
-REQ_ADDR = "local:viva_core.conformance_processes.HandleRequester"
-ALLOC_ADDR = "local:viva_core.conformance_processes.HandleAllocator"
-EVO_ADDR = "local:viva_core.conformance_processes.HandleEvolver"
+REQ_ADDR = "local:viva_rust_core.conformance_processes.HandleRequester"
+ALLOC_ADDR = "local:viva_rust_core.conformance_processes.HandleAllocator"
+EVO_ADDR = "local:viva_rust_core.conformance_processes.HandleEvolver"
 
 
 def _build_slice(seed):

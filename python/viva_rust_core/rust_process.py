@@ -2,7 +2,7 @@
 
 from process_bigraph import Process
 
-from viva_core._native import RustGrowCore
+from viva_rust_core._native import RustGrowCore
 
 
 class RustGrow(Process):

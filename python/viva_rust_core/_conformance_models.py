@@ -96,7 +96,7 @@ def _emitter_edge():
 def _bulk_edge(shape):
     return {
         "_type": "process",
-        "address": "local:viva_core.conformance_processes.BulkProcess",
+        "address": "local:viva_rust_core.conformance_processes.BulkProcess",
         "config": {"modulus": 7, "shape": shape},
         "inputs": {"bulk": ["bulk"], "global_time": ["global_time"],
                    "next_update_time": ["next_update_time"]},

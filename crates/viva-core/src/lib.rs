@@ -1,4 +1,4 @@
-//! `viva_core`: the PyO3 wheel where the **Rust** process-bigraph engine runs a
+//! `viva_rust_core`: the PyO3 wheel where the **Rust** process-bigraph engine runs a
 //! **real v2ecoli `.pbg`** with all processes still in **Python** (quadrant 3),
 //! bit-identical to the Python pb 1.8.3 engine.
 //!

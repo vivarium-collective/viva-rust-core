@@ -8,13 +8,13 @@ decoded final state must be bit-identical under pb 1.8.3 and the Rust engine
 (ints exact, floats at epsilon), including the bulk store.
 
 The upstream-suite passing fraction + (a)/(b)/(c) breakdown is produced by
-`viva_core.upstream_suite` and asserted here as a non-regression floor.
+`viva_rust_core.upstream_suite` and asserted here as a non-regression floor.
 """
 
 import pytest
 
-from viva_core import conformance as C
-from viva_core import _conformance_models as M
+from viva_rust_core import conformance as C
+from viva_rust_core import _conformance_models as M
 
 EPS = 1e-12
 
@@ -69,7 +69,7 @@ def test_differential_gating_and_emitters(full_report):
 
 
 def test_upstream_suite_report():
-    from viva_core import upstream_suite
+    from viva_rust_core import upstream_suite
 
     rep = upstream_suite.run_all()
     b = rep["battery"]

@@ -13,7 +13,7 @@ import os
 import pytest
 from process_bigraph import Composite
 
-from viva_core import prebuilt
+from viva_rust_core import prebuilt
 from v2ecoli.composites.ecoli_baseline import baseline, load_cache_bundle
 from v2ecoli.core import build_core
 from v2ecoli.library.ecoli_step import set_current_core

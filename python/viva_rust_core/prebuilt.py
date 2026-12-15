@@ -3,11 +3,11 @@
 The whole v2ecoli baseline *cannot* be constructed from a JSON ``.pbg``: 11 of
 its process types carry live, non-JSON-serializable ``sim_data`` handles that are
 baked into each instance at construction. So instead of re-building processes
-from a JSON ``address``+``cfg`` (what :func:`viva_core.run` does), this helper
+from a JSON ``address``+``cfg`` (what :func:`viva_rust_core.run` does), this helper
 takes an ALREADY-REALIZED composite state — v2ecoli's own builder
 (``ecoli_baseline.baseline`` -> ``process_bigraph.Composite``) constructs the
 instances with their ``sim_data`` — and hands the *instances* to the Rust engine
-via :func:`viva_core.run_prebuilt`, which schedules each as an instance-bound
+via :func:`viva_rust_core.run_prebuilt`, which schedules each as an instance-bound
 ``PyProcess`` (quadrant 3), swapping a native twin for any allow-listed address.
 
 Given a realized composite state dict (``{store_or_edge_name: value}``) it:
@@ -26,7 +26,7 @@ import json
 import numpy as np
 import pint
 
-import viva_core
+import viva_rust_core
 
 
 def _serialize_quantity(q):
@@ -306,6 +306,6 @@ def run_from_state(state, n_ticks, native_addresses=None, path=()):
     Returns the decoded final state dict.
     """
     processes, topology_json, state_json, handles = build_payload(state, native_addresses, path)
-    return viva_core.run_prebuilt(
+    return viva_rust_core.run_prebuilt(
         processes, topology_json, state_json, n_ticks, native_addresses, handles
     )

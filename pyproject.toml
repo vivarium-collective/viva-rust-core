@@ -3,7 +3,7 @@ requires = ["maturin>=1.15,<2.0"]
 build-backend = "maturin"
 
 [project]
-name = "viva_core"
+name = "viva-rust-core"
 requires-python = ">=3.10"
 description = "General-purpose Rust process-bigraph engine (bigraph-schema + process-bigraph) as a PyO3 wheel; runs process-bigraph models with Python processes, bit-identical to pb 1.8.3; validated on real v2ecoli models"
 classifiers = [
@@ -16,4 +16,4 @@ dynamic = ["version"]
 # The PyO3 cdylib lives in the workspace crate; build that one into the wheel.
 manifest-path = "crates/viva-core/Cargo.toml"
 python-source = "python"
-module-name = "viva_core._native"
+module-name = "viva_rust_core._native"

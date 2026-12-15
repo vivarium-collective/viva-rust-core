@@ -42,7 +42,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "python")
 
 import numpy as np  # noqa: E402
 
-from viva_core import prebuilt  # noqa: E402
+from viva_rust_core import prebuilt  # noqa: E402
 from process_bigraph import Composite  # noqa: E402
 from v2ecoli.composites.ecoli_baseline import baseline, load_cache_bundle  # noqa: E402
 from v2ecoli.core import build_core  # noqa: E402
@@ -83,8 +83,8 @@ def _rust_per_tick(n1=1, n2=3):
         comp = _fresh()
         procs, topo, state_json, handles = prebuilt.build_payload(comp, path=("agents", "0"))
         t = time.time()
-        import viva_core
-        viva_core.run_prebuilt(procs, topo, state_json, n, None, handles)
+        import viva_rust_core
+        viva_rust_core.run_prebuilt(procs, topo, state_json, n, None, handles)
         return time.time() - t
 
     run_to(n2)

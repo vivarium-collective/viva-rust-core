@@ -21,9 +21,9 @@ interleaved-layout regression gate; they must still pass bit-identically.
 
 import numpy as np
 
-import viva_core
-from viva_core import conformance as C
-from viva_core import conformance_processes as cp
+import viva_rust_core
+from viva_rust_core import conformance as C
+from viva_rust_core import conformance_processes as cp
 
 TICKS = 5
 
@@ -41,7 +41,7 @@ def _unique_doc(n=8):
         "active": arr,
         "probe": {
             "_type": "process",
-            "address": "local:viva_core.conformance_processes.UniqueViewProbe",
+            "address": "local:viva_rust_core.conformance_processes.UniqueViewProbe",
             "config": {"dt": 1.0},
             "inputs": {"active": ["active"]},
             "outputs": {},
@@ -53,7 +53,7 @@ def test_unique_view_is_zero_copy():
     cp.UNIQUE_VIEW_LOG.clear()
     cp.UniqueViewProbe._prev = None
     n = 8
-    viva_core.run(C.spec_json(_unique_doc(n)), TICKS)
+    viva_rust_core.run(C.spec_json(_unique_doc(n)), TICKS)
     log = cp.UNIQUE_VIEW_LOG
     assert len(log) == TICKS
     for rec in log:
@@ -84,7 +84,7 @@ def _realloc_doc(n=2, n_add=5):
         "active": arr,
         "probe": {
             "_type": "process",
-            "address": "local:viva_core.conformance_processes.UniqueReallocProbe",
+            "address": "local:viva_rust_core.conformance_processes.UniqueReallocProbe",
             "config": {"dt": 1.0, "n_add": n_add},
             "inputs": {"active": ["active"]},
             "outputs": {"active": ["active"]},
@@ -96,7 +96,7 @@ def test_unique_view_survives_realloc():
     cp.UNIQUE_REALLOC_LOG.clear()
     cp.UniqueReallocProbe._stash = None
     cp.UniqueReallocProbe._snapshot = None
-    out = viva_core.run(C.spec_json(_realloc_doc(n=2, n_add=5)), 3)
+    out = viva_rust_core.run(C.spec_json(_realloc_doc(n=2, n_add=5)), 3)
     log = cp.UNIQUE_REALLOC_LOG
     assert len(log) >= 1
     for rec in log:

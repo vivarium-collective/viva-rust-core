@@ -1,10 +1,10 @@
-"""Quadrant-3 parity: the Rust `viva_core` engine runs a REAL v2ecoli `.pbg`
+"""Quadrant-3 parity: the Rust `viva_rust_core` engine runs a REAL v2ecoli `.pbg`
 with Python processes, bit-identical to the Python process-bigraph 1.8.3 engine.
 
 For each composite we (a) build it in Python with REAL v2ecoli process classes +
 real numpy state, run it under `process_bigraph.Composite`; (b) serialize the
 SAME initial state to a `.pbg`-shaped spec (bulk/unique as `__structured_array__`
-tagged dicts, configs inline) and run it under `viva_core.run`; then assert the
+tagged dicts, configs inline) and run it under `viva_rust_core.run`; then assert the
 decoded states are bit-identical (ints exact, floats at epsilon) and the
 per-tick gating / emitter row counts match.
 
@@ -23,7 +23,7 @@ import json
 import numpy as np
 import pytest
 
-import viva_core
+import viva_rust_core
 
 from process_bigraph import Composite
 from process_bigraph.emitter import gather_emitter_results
@@ -140,7 +140,7 @@ def _build_doc(timestep):
     }
 
 
-# ---- serialize the Python doc to a .pbg-shaped spec for viva_core -----------
+# ---- serialize the Python doc to a .pbg-shaped spec for viva_rust_core -----------
 
 def _serialize(value):
     if isinstance(value, MetadataArray) or (hasattr(value, "dtype") and getattr(value.dtype, "names", None)):
@@ -177,7 +177,7 @@ def _assert_equal(ref, got, path=""):
     if isinstance(ref, dict):
         assert isinstance(got, dict), f"{path}: type mismatch {type(got)}"
         for k, v in ref.items():
-            assert k in got, f"{path}/{k}: missing in viva_core output"
+            assert k in got, f"{path}/{k}: missing in viva_rust_core output"
             _assert_equal(v, got[k], f"{path}/{k}")
         return
     if isinstance(ref, (list, tuple)):
@@ -221,7 +221,7 @@ def _run_reference(doc):
 
 
 def _project_state(state):
-    """Pull the comparable fields out of a (pb or viva_core) state mapping."""
+    """Pull the comparable fields out of a (pb or viva_rust_core) state mapping."""
     out = {
         "global_time": float(state["global_time"]),
         "timestep": float(state["timestep"]),
@@ -235,7 +235,7 @@ def _project_state(state):
             for f in store.dtype.names:
                 cols[f] = store[f].tolist()
             cols["_metadata"] = int(store.metadata)
-        else:  # viva_core dict-of-columns
+        else:  # viva_rust_core dict-of-columns
             for f, v in store.items():
                 if f == "_metadata":
                     cols[f] = int(v)
@@ -250,7 +250,7 @@ def results():
     doc = _build_doc(timestep=4.0)
     ref_state, ref_ran, ref_rows = _run_reference(doc)
     spec = _spec_json(doc)
-    report = viva_core.run_report(spec, 1)
+    report = viva_rust_core.run_report(spec, 1)
     return {
         "ref_state": _project_state(ref_state),
         "got_state": _project_state(report["state"]),

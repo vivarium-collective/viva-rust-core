@@ -44,9 +44,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "python")
 
 import numpy as np  # noqa: E402
 
-import viva_core  # noqa: E402
-from viva_core import prebuilt  # noqa: E402
-from viva_core.conformance_processes import TickTrigger  # noqa: E402
+import viva_rust_core  # noqa: E402
+from viva_rust_core import prebuilt  # noqa: E402
+from viva_rust_core.conformance_processes import TickTrigger  # noqa: E402
 from process_bigraph import Composite  # noqa: E402
 from v2ecoli.composites.ecoli_baseline import baseline, load_cache_bundle  # noqa: E402
 from v2ecoli.core import build_core  # noqa: E402
@@ -78,7 +78,7 @@ def _pd_doc(seed=0):
     return {
         "global_time": 0.0, "timestep": 1, "bulk": agent["bulk"],
         "tick": {"_type": "process",
-                 "address": "local:viva_core.conformance_processes.TickTrigger",
+                 "address": "local:viva_rust_core.conformance_processes.TickTrigger",
                  "config": {"dt": 1.0, "value": 1}, "instance": tick,
                  "inputs": {}, "outputs": {"timestep": ["timestep"]}},
         "ecoli-protein-degradation": pd,
@@ -132,7 +132,7 @@ def _hand_pd_per_tick(n1=100, n2=600):
     def run_to(n):
         doc = _pd_doc()
         procs, tj, sj, handles = prebuilt.build_payload(doc, None)
-        t = time.time(); viva_core.run_prebuilt(procs, tj, sj, n, None, handles); return time.time() - t
+        t = time.time(); viva_rust_core.run_prebuilt(procs, tj, sj, n, None, handles); return time.time() - t
     run_to(n2)
     t1 = _best(lambda: run_to(n1)); t2 = _best(lambda: run_to(n2))
     per = (t2 - t1) / (n2 - n1)
