@@ -435,7 +435,7 @@ pub fn storenode_to_py<'py>(
                 for (k, a) in &b.floats {
                     floats.set_item(k, bulk_float_view(py, a)?)?;
                 }
-                py.import("viva_core._bulkview")?
+                py.import("viva_rust_core._bulkview")?
                     .getattr("wrap")?
                     .call1((view, ids, floats))?
             } else {
@@ -492,7 +492,7 @@ fn bulk_ids<'py>(
 
 /// Build the numpy unicode `id` array for a bulk store's ids.
 pub fn build_bulk_ids<'py>(py: Python<'py>, ids: &[String]) -> PyResult<Bound<'py, PyAny>> {
-    py.import("viva_core._bulkview")?
+    py.import("viva_rust_core._bulkview")?
         .getattr("make_ids")?
         .call1((PyList::new(py, ids)?,))
 }
@@ -527,7 +527,7 @@ fn bulk_float_view<'py>(py: Python<'py>, col: &Array1<f64>) -> PyResult<Bound<'p
     if col.as_slice().is_none() {
         return Ok(PyArray1::from_vec(py, col.to_vec()).into_any());
     }
-    let pin = PyCapsule::new_with_value(py, (), c"viva_core.bulk_float_pin")?;
+    let pin = PyCapsule::new_with_value(py, (), c"viva_rust_core.bulk_float_pin")?;
     // SAFETY: `col` is contiguous and outlives this call (owned by the store for
     // the tick); the array is made read-only before exposure.
     let base = unsafe { PyArray1::borrow_from_array(col, pin.into_any()) };
@@ -541,7 +541,7 @@ fn bulk_count_view<'py>(py: Python<'py>, count: &Array1<i64>) -> PyResult<Bound<
         let owned = PyArray1::from_vec(py, count.to_vec());
         return owned.call_method1("view", (count_dtype(py)?,));
     }
-    let pin = PyCapsule::new_with_value(py, (), c"viva_core.bulk_pin")?;
+    let pin = PyCapsule::new_with_value(py, (), c"viva_rust_core.bulk_pin")?;
     // SAFETY: `count` is contiguous and outlives this call (see doc above); the
     // array is made read-only before it is exposed.
     let base = unsafe { PyArray1::borrow_from_array(count, pin.into_any()) };
@@ -700,7 +700,7 @@ fn unique_view<'py>(
 
     // Pin the CURRENT allocation by giving the view a base object that owns an
     // Arc clone of the buffer (see the safety note above).
-    let pin = PyCapsule::new_with_value(py, Arc::clone(buf), c"viva_core.unique_pin")?;
+    let pin = PyCapsule::new_with_value(py, Arc::clone(buf), c"viva_rust_core.unique_pin")?;
     let bytes: &[u8] = buf.as_slice();
     let av = aview1(bytes);
     // SAFETY: `av`'s data pointer is the pinned Arc allocation's bytes; the

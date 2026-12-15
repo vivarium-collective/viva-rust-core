@@ -1,11 +1,11 @@
 """Importable Python processes used by the cross-language conformance harness.
 
-These live in the installed `viva_core` package so BOTH engines can load them
-through the identical `local:viva_core.conformance_processes.<Class>` address:
+These live in the installed `viva_rust_core` package so BOTH engines can load them
+through the identical `local:viva_rust_core.conformance_processes.<Class>` address:
 
   * the Python pb 1.8.3 engine resolves `local:` via the core's link_registry
     (the harness registers these classes under their dotted path);
-  * the Rust `viva_core` engine resolves `local:` via PyO3 importlib.
+  * the Rust `viva_rust_core` engine resolves `local:` via PyO3 importlib.
 
 They subclass v2ecoli's :class:`EcoliStep` (not the raw pb `Step`) so a single
 positional-config constructor works under both engines — the raw pb `Step`

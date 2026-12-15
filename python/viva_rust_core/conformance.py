@@ -7,7 +7,7 @@ floats within epsilon) rather than on serialized bytes (serde reformats floats).
 
 Two engines:
   * reference  — Python `process_bigraph` 1.8.3 `Composite` on the v2ecoli core;
-  * viva_core  — the Rust engine (`viva_core.run` / `run_report`), Python
+  * viva_rust_core  — the Rust engine (`viva_rust_core.run` / `run_report`), Python
     processes driven across the PyO3 boundary (quadrant 3).
 
 Public API:
@@ -31,7 +31,7 @@ from typing import Any
 
 import numpy as np
 
-import viva_core
+import viva_rust_core
 
 EPS = 1e-12
 
@@ -72,7 +72,7 @@ def spec_json(doc: dict) -> str:
 
 
 # --------------------------------------------------------------------------- #
-# normalize a (pb OR viva_core) state tree to comparable plain Python values
+# normalize a (pb OR viva_rust_core) state tree to comparable plain Python values
 # --------------------------------------------------------------------------- #
 
 def _tolist(x: Any) -> Any:
@@ -89,7 +89,7 @@ def _normalize_store(node: Any) -> Any:
     """Normalize a single node from either engine.
 
     Handles: pb structured arrays (bulk ndarray / unique MetadataArray),
-    viva_core bulk dicts (`id`+`count` columns), viva_core unique dicts
+    viva_rust_core bulk dicts (`id`+`count` columns), viva_rust_core unique dicts
     (`_metadata` + columns), plain branches (recurse), and scalars.
     """
     # pb bulk/unique: a numpy structured array (MetadataArray carries .metadata).
@@ -101,13 +101,13 @@ def _normalize_store(node: Any) -> Any:
         return cols
 
     if isinstance(node, dict):
-        # viva_core unique store: dict-of-columns + stringified _metadata.
+        # viva_rust_core unique store: dict-of-columns + stringified _metadata.
         if "_metadata" in node:
             out = {}
             for k, v in node.items():
                 out[k] = int(v) if k == "_metadata" else _tolist(v)
             return out
-        # viva_core bulk store: columnar `id` + `count` (+ float submasses),
+        # viva_rust_core bulk store: columnar `id` + `count` (+ float submasses),
         # no nested dicts.
         if "id" in node and "count" in node and not any(
             isinstance(v, dict) for v in node.values()
@@ -133,7 +133,7 @@ def _scalar(x: Any) -> Any:
 
 def project_state(state: dict, keys: list[str] | None = None) -> dict:
     """Project a full engine state (pb `Composite.state` or the dict from
-    `viva_core.run`) to a comparable tree. Edge nodes (processes/steps) are
+    `viva_rust_core.run`) to a comparable tree. Edge nodes (processes/steps) are
     dropped; only data stores are kept.
 
     `keys`, if given, restricts projection to those top-level stores (skips the
@@ -224,19 +224,19 @@ def _ensure_core():
 
     pb's `local:` protocol resolves addresses through `core.link_registry`
     (NOT importlib), so our processes must be registered under the SAME dotted
-    key the Rust engine imports by — `viva_core.conformance_processes.<Class>` —
+    key the Rust engine imports by — `viva_rust_core.conformance_processes.<Class>` —
     so one address drives both engines.
     """
     from v2ecoli.core import build_core
     from v2ecoli.library.ecoli_step import set_current_core
-    from viva_core import conformance_processes as cp
+    from viva_rust_core import conformance_processes as cp
 
     core = build_core()
     set_current_core(core)
     for name in ("BulkProcess", "BulkStepper", "BulkScalarStepper",
                  "IntAccumulator", "FloatAccumulator", "TickTrigger",
                  "SubArrayUpdater"):
-        core.register_link(f"viva_core.conformance_processes.{name}",
+        core.register_link(f"viva_rust_core.conformance_processes.{name}",
                            getattr(cp, name))
     return core
 
@@ -245,7 +245,7 @@ def run_reference(doc: dict, until: float, gate_classes: dict | None = None):
     """Run the pb 1.8.3 `Composite` reference.
 
     `gate_classes` maps edge-name -> process class whose `update_condition`
-    should be instrumented, so the gate log can be compared against viva_core's
+    should be instrumented, so the gate log can be compared against viva_rust_core's
     `step_runs`. Returns `(state, gate_log, emitter_rows)`.
     """
     from process_bigraph import Composite
@@ -281,7 +281,7 @@ def run_reference(doc: dict, until: float, gate_classes: dict | None = None):
 def run_viva(doc: dict, n_ticks: int) -> dict:
     """Run the Rust engine on the serialized doc; return the `run_report` dict
     (`state`, `step_runs`, `emitter_counts`)."""
-    return viva_core.run_report(spec_json(doc), n_ticks)
+    return viva_rust_core.run_report(spec_json(doc), n_ticks)
 
 
 @dataclass
@@ -319,11 +319,11 @@ def compare_composite(
     named `store_keys` (the data stores — scalars + bulk/unique)."""
     # Snapshot the spec from the PRISTINE doc first: the pb reference mutates
     # the doc's numpy arrays in place (bulk_numpy_updater writes `count` on the
-    # same buffer), so serializing after the reference run would hand viva_core
+    # same buffer), so serializing after the reference run would hand viva_rust_core
     # the post-pb state and double-count the updates.
     spec = spec_json(doc)
     ref_state, gate_log, ref_rows = run_reference(doc, until, gate_classes)
-    report = viva_core.run_report(spec, n_ticks)
+    report = viva_rust_core.run_report(spec, n_ticks)
 
     ref_proj = project_state(ref_state, store_keys)
     got_proj = project_state(report["state"], store_keys)

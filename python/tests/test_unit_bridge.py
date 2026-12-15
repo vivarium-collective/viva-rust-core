@@ -30,10 +30,10 @@ import numpy as np
 import pint
 import pytest
 
-import viva_core
-from viva_core import conformance as C
-from viva_core import conformance_processes as cp
-from viva_core import prebuilt
+import viva_rust_core
+from viva_rust_core import conformance as C
+from viva_rust_core import conformance_processes as cp
+from viva_rust_core import prebuilt
 
 from bigraph_schema.units import get_quantity_registry
 
@@ -54,7 +54,7 @@ def _doc():
         "py_mass": -1.0,
         "cycler": {
             "_type": "process",
-            "address": "local:viva_core.conformance_processes.QuantityCycler",
+            "address": "local:viva_rust_core.conformance_processes.QuantityCycler",
             "config": {"dt": 1.0},
             "inputs": {p: [p] for p in ("mass", "rate", "eff_rate", "zero_mass", "py_mass")},
             "outputs": {p: [p] for p in ("mass", "rate", "eff_rate", "zero_mass", "py_mass")},
@@ -77,7 +77,7 @@ def ureg():
 @pytest.fixture(scope="module")
 def final_state(ureg):
     cp.QUANTITY_READ_LOG.clear()
-    return viva_core.run(C.spec_json(_doc()), 3)
+    return viva_rust_core.run(C.spec_json(_doc()), 3)
 
 
 # --------------------------------------------------------------------------- #

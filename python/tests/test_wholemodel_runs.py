@@ -1,7 +1,7 @@
 """M5 Task 4 — the WHOLE realized v2ecoli baseline runs on the Rust engine.
 
 This is the M5 deliverable gate. The whole baseline agent (one generation,
-baseline media, seed 0) is handed to ``viva_core.run_prebuilt`` as its realized
+baseline media, seed 0) is handed to ``viva_rust_core.run_prebuilt`` as its realized
 ``process_bigraph.Composite`` (the Task-3 handoff, exercised here via the
 ``Composite`` + ``path=("agents","0")`` argument), native-swap OFF — every one
 of the ~55 processes runs as its pre-built Python instance on the Rust engine.
@@ -60,8 +60,8 @@ import pytest
 
 from process_bigraph import Composite
 
-import viva_core  # noqa: F401
-from viva_core import prebuilt
+import viva_rust_core  # noqa: F401
+from viva_rust_core import prebuilt
 from v2ecoli.composites.ecoli_baseline import baseline, load_cache_bundle
 from v2ecoli.core import build_core
 from v2ecoli.library.ecoli_step import set_current_core

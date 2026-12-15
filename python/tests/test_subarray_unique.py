@@ -29,9 +29,9 @@ Two properties, both bit-identical to pb:
 
 import numpy as np
 
-import viva_core
-from viva_core import conformance as C
-from viva_core import conformance_processes as cp
+import viva_rust_core
+from viva_rust_core import conformance as C
+from viva_rust_core import conformance_processes as cp
 
 
 # --------------------------------------------------------------------------- #
@@ -102,7 +102,7 @@ def _subarray_doc():
         },
         "subarray_updater": {
             "_type": "process",
-            "address": "local:viva_core.conformance_processes.SubArrayUpdater",
+            "address": "local:viva_rust_core.conformance_processes.SubArrayUpdater",
             "config": {},
             "inputs": {"chromosome_domain": ["unique", "chromosome_domain"],
                        "promoter": ["unique", "promoter"],
@@ -161,7 +161,7 @@ def _view_doc(n=2, n_add=5):
         "active": arr,
         "probe": {
             "_type": "process",
-            "address": "local:viva_core.conformance_processes.SubArrayViewProbe",
+            "address": "local:viva_rust_core.conformance_processes.SubArrayViewProbe",
             "config": {"dt": 1.0, "n_add": n_add},
             "inputs": {"active": ["active"]},
             "outputs": {"active": ["active"]},
@@ -176,7 +176,7 @@ def test_subarray_view_survives_mutation():
     cp.SubArrayViewProbe._stash = None
     cp.SubArrayViewProbe._snapshot = None
 
-    out = viva_core.run(C.spec_json(_view_doc(n=2, n_add=5)), 3)
+    out = viva_rust_core.run(C.spec_json(_view_doc(n=2, n_add=5)), 3)
     log = cp.SUBARRAY_VIEW_LOG
     assert len(log) >= 1
     for rec in log:

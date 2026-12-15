@@ -2,7 +2,7 @@
 
 This is the honest M4 gate: how much of the *real* baseline composite (built by
 ``ecoli_baseline.baseline`` with on-disk sim_data, one generation, baseline media,
-single seed) runs on the Rust engine via ``viva_core.run_prebuilt`` bit-identical
+single seed) runs on the Rust engine via ``viva_rust_core.run_prebuilt`` bit-identical
 to process-bigraph 1.8.3 — and exactly where it does not.
 
 What runs bit-identical (and is gated here):
@@ -31,15 +31,15 @@ import os
 import numpy as np
 import pytest
 
-import viva_core
-from viva_core import prebuilt
-from viva_core.prebuilt import _serialize
+import viva_rust_core
+from viva_rust_core import prebuilt
+from viva_rust_core.prebuilt import _serialize
 
 from process_bigraph import Composite
 from v2ecoli.composites.ecoli_baseline import baseline, load_cache_bundle
 from v2ecoli.core import build_core
 from v2ecoli.library.ecoli_step import set_current_core
-from viva_core.conformance_processes import TickTrigger
+from viva_rust_core.conformance_processes import TickTrigger
 
 CACHE = os.environ.get("V2ECOLI_CACHE", "/Users/eranagmon/code/v2ecoli/out/cache")
 
@@ -82,7 +82,7 @@ def _pd_doc(core, bundle, seed=0):
         "bulk": agent["bulk"],
         "tick": {
             "_type": "process",
-            "address": "local:viva_core.conformance_processes.TickTrigger",
+            "address": "local:viva_rust_core.conformance_processes.TickTrigger",
             "config": {"dt": 1.0, "value": 1},
             "instance": tick,
             "inputs": {},

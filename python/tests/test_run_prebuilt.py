@@ -2,7 +2,7 @@
 v2ecoli baseline slice built with live `sim_data`.
 
 The baseline's processes carry live, non-JSON-serializable `sim_data` handles
-baked in at construction (config stays `{}` — `viva_core.run`'s JSON path can
+baked in at construction (config stays `{}` — `viva_rust_core.run`'s JSON path can
 never rebuild them). This test proves the Python->Rust handoff: v2ecoli's own
 builder constructs the real instances, and the Rust engine schedules those
 *pre-built* instances identically to pb 1.8.3.
@@ -19,7 +19,7 @@ Slice (all built by `ecoli_baseline.baseline` with real sim_data):
     replication_data listener tree.
   * RAMEmitter             — native Rust emitter (handed over as an edge).
 
-Reference = pb `Composite`; candidate = `viva_core.run_prebuilt` (no native
+Reference = pb `Composite`; candidate = `viva_rust_core.run_prebuilt` (no native
 swap). Two independent `baseline(seed=0)` builds give two identical instance sets
 (so pb's run can't advance the instances the handoff then runs). Decoded states
 must be bit-identical (ints exact, floats within 1e-12).
@@ -30,8 +30,8 @@ import os
 import numpy as np
 import pytest
 
-import viva_core
-from viva_core import prebuilt
+import viva_rust_core
+from viva_rust_core import prebuilt
 
 from process_bigraph import Composite
 from v2ecoli.composites.ecoli_baseline import baseline, load_cache_bundle

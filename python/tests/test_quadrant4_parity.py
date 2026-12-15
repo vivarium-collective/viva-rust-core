@@ -7,7 +7,7 @@ import time
 
 from process_bigraph import Composite, Process, allocate_core
 
-from viva_core.rust_process import RustGrow
+from viva_rust_core.rust_process import RustGrow
 
 
 class PyGrow(Process):

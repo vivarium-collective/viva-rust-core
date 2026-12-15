@@ -3,7 +3,7 @@
 //!
 //! A `#[pyclass]` cannot subclass a Python class, so this exposes only the pb
 //! `Process` surface (`inputs`/`outputs`/`update`); the thin Python shell in
-//! `python/viva_core/rust_process.py` subclasses pb's `Process` and delegates.
+//! `python/viva_rust_core/rust_process.py` subclasses pb's `Process` and delegates.
 
 use pyo3::prelude::*;
 use pyo3::types::PyDict;

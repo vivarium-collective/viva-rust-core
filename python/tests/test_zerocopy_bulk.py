@@ -9,9 +9,9 @@ the previous tick's, and a previous view would be a stale snapshot.
 
 import numpy as np
 
-import viva_core
-from viva_core import conformance as C
-from viva_core import conformance_processes as cp
+import viva_rust_core
+from viva_rust_core import conformance as C
+from viva_rust_core import conformance_processes as cp
 
 N = 16
 TICKS = 5
@@ -27,7 +27,7 @@ def _doc():
         "bulk": bulk,
         "probe": {
             "_type": "process",
-            "address": "local:viva_core.conformance_processes.ViewProbeProcess",
+            "address": "local:viva_rust_core.conformance_processes.ViewProbeProcess",
             "config": {"dt": 1.0},
             "inputs": {"bulk": ["bulk"]},
             "outputs": {"bulk": ["bulk"]},
@@ -38,7 +38,7 @@ def _doc():
 def test_bulk_view_is_zero_copy():
     cp.VIEW_LOG.clear()
     cp.ViewProbeProcess._prev = None
-    out = viva_core.run(C.spec_json(_doc()), TICKS)
+    out = viva_rust_core.run(C.spec_json(_doc()), TICKS)
     log = cp.VIEW_LOG
     assert len(log) == TICKS
     for rec in log:

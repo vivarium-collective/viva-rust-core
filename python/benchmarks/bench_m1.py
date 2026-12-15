@@ -1,7 +1,7 @@
 """Honest day-one benchmark for viva-core Milestone 1 (Task 8).
 
 Measures the SAME composite under:
-  * the Rust engine + Python processes (quadrant 3: `viva_core.run`), and
+  * the Rust engine + Python processes (quadrant 3: `viva_rust_core.run`), and
   * the Python pb 1.8.3 engine + the same Python processes (`Composite.run`),
 warm-up excluded, and reports ticks/sec for each plus the ratio.
 
@@ -14,7 +14,7 @@ CRITICAL HONESTY (carried from the Task-5 review, spec S7):
     overhead (equivalently a LOWER BOUND on the day-one speedup) — the true
     engine-swap value improves once the array boundary is made zero-copy.
   * The full-native ceiling (Rust engine + Rust processes) is NOT measurable
-    through the M1 `run()` surface: viva_core.run drives Python processes only;
+    through the M1 `run()` surface: viva_rust_core.run drives Python processes only;
     there is no Python entry point that registers native Rust processes into a
     run() composite in M1. So only the day-one (Q3) number is reported here.
 
@@ -30,8 +30,8 @@ import time
 
 import numpy as np
 
-import viva_core
-from viva_core import conformance as C
+import viva_rust_core
+from viva_rust_core import conformance as C
 
 
 def _bench_doc(n_bulk: int) -> dict:
@@ -44,7 +44,7 @@ def _bench_doc(n_bulk: int) -> dict:
         "bulk": bulk,
         "bench": {
             "_type": "process",
-            "address": "local:viva_core.conformance_processes.BenchBulkProcess",
+            "address": "local:viva_rust_core.conformance_processes.BenchBulkProcess",
             "config": {"dt": 1.0},
             "inputs": {"bulk": ["bulk"]},
             "outputs": {"bulk": ["bulk"]},
@@ -68,7 +68,7 @@ def _bench_doc_unique(n_unique: int) -> dict:
         "active": arr,
         "bench": {
             "_type": "process",
-            "address": "local:viva_core.conformance_processes.BenchUniqueProcess",
+            "address": "local:viva_rust_core.conformance_processes.BenchUniqueProcess",
             "config": {"dt": 1.0},
             "inputs": {"active": ["active"]},
             "outputs": {},
@@ -84,7 +84,7 @@ def _bench_doc_scalar() -> dict:
         "value": 0.0,
         "bench": {
             "_type": "process",
-            "address": "local:viva_core.conformance_processes.BenchScalarProcess",
+            "address": "local:viva_rust_core.conformance_processes.BenchScalarProcess",
             "config": {"dt": 1.0},
             "inputs": {"value": ["value"]},
             "outputs": {"value": ["value"]},
@@ -96,7 +96,7 @@ def _time_viva(spec: str, n_ticks: int, repeats: int) -> float:
     best = float("inf")
     for _ in range(repeats):
         t0 = time.perf_counter()
-        viva_core.run(spec, n_ticks)
+        viva_rust_core.run(spec, n_ticks)
         best = min(best, time.perf_counter() - t0)
     return best
 
@@ -119,15 +119,15 @@ def _time_pb(doc_fn, until: float, repeats: int, register) -> float:
 
 
 def _measure(doc_fn, address_cls, n_ticks: int, warmup: int, repeats: int) -> dict:
-    from viva_core import conformance_processes as cp
+    from viva_rust_core import conformance_processes as cp
     name, cls = address_cls
 
     def register(core):
-        core.register_link(f"viva_core.conformance_processes.{name}", getattr(cp, name))
+        core.register_link(f"viva_rust_core.conformance_processes.{name}", getattr(cp, name))
 
     spec = C.spec_json(doc_fn())
     for _ in range(warmup):
-        viva_core.run(spec, 50)
+        viva_rust_core.run(spec, 50)
     _time_pb(doc_fn, 50.0, warmup, register)
 
     rust_t = _time_viva(spec, n_ticks, repeats)

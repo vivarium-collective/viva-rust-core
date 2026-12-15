@@ -9,9 +9,9 @@ Three honest parts
 ------------------
 1. ``dropin``  — a feasibility report on literally running the real upstream
    pytest suites (bigraph-schema 1.6.0, process-bigraph 1.8.3) as a drop-in
-   (``import viva_core as bigraph_schema`` / ``as process_bigraph``). This is
+   (``import viva_rust_core as bigraph_schema`` / ``as process_bigraph``). This is
    INFEASIBLE in M1 and this module says so with exact test counts and the
-   precise reason: the M1 ``viva_core`` wheel exposes only ``run()`` /
+   precise reason: the M1 ``viva_rust_core`` wheel exposes only ``run()`` /
    ``run_report()``, not the ``TypeSystem`` / ``Composite`` / ``register_link``
    Python API those suites instantiate. So the full-suite passing fraction is
    not "low" — it is **out of scope by construction** (category a), and the
@@ -41,8 +41,8 @@ The (a)/(b)/(c) taxonomy (carried from the brief):
 
 from __future__ import annotations
 
-from viva_core import conformance as C
-from viva_core import _conformance_models as M
+from viva_rust_core import conformance as C
+from viva_rust_core import _conformance_models as M
 
 
 # --------------------------------------------------------------------------- #
@@ -62,7 +62,7 @@ _DROPIN = {
         "reason": (
             "Every test instantiates `TypeSystem()` and calls the full "
             "type-system API (access/fill_sites/realize/render/resolve/admits/"
-            "check/serialize/apply/...). The M1 viva_core wheel exposes only "
+            "check/serialize/apply/...). The M1 viva_rust_core wheel exposes only "
             "run()/run_report() on a JSON spec — no TypeSystem Python class — "
             "so none can be run as a literal drop-in. Category (a) by "
             "construction: M1 implements only the engine-hot op x type subset."
@@ -76,7 +76,7 @@ _DROPIN = {
         "reason": (
             "The run()-level tests build `Composite({...}, core=core)` with "
             "processes registered in-process via `core.register_link(name, "
-            "ClassObj)` and reference them by short name. viva_core.run() takes "
+            "ClassObj)` and reference them by short name. viva_rust_core.run() takes "
             "a JSON spec and resolves only importable `local:module.Class` "
             "addresses; it exposes no Composite/register_link Python surface, so "
             "the suite cannot drive it as a drop-in without a Composite-shim "
